@@ -19,6 +19,7 @@ class CartoesHttpTest extends CenarioHttp {
         verificarCadastro("1234", HttpStatus.CREATED);
 
         assertThat(saldoGravado()).isEqualByComparingTo("500.00");
+        assertThat(versaoGravada()).isZero();
         String hash = hashGravado();
         assertThat(hash).isNotEqualTo("1234");
         assertThat(senhas.matches("1234", hash)).isTrue();
@@ -30,9 +31,11 @@ class CartoesHttpTest extends CenarioHttp {
         String hashOriginal = hashGravado();
         jdbc.update("UPDATE cartao SET saldo = 17.35 WHERE numero = ?", numero);
 
+        Long versaoAntesDaDuplicidade = versaoGravada();
         verificarCadastro("9876", HttpStatus.UNPROCESSABLE_ENTITY);
 
         assertThat(hashGravado()).isEqualTo(hashOriginal);
+        assertThat(versaoGravada()).isEqualTo(versaoAntesDaDuplicidade);
         assertThat(saldoGravado()).isEqualByComparingTo("17.35");
     }
 

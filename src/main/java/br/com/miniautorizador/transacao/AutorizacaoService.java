@@ -1,6 +1,6 @@
 package br.com.miniautorizador.transacao;
 
-import br.com.miniautorizador.cartao.CartaoRepository;
+import br.com.miniautorizador.cartao.SaldoCartaoJdbc;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,10 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class AutorizacaoService {
 
-    private final CartaoRepository cartoes;
+    private final SaldoCartaoJdbc cartoes;
     private final PasswordEncoder senhas;
 
-    AutorizacaoService(CartaoRepository cartoes, PasswordEncoder senhas) {
+    AutorizacaoService(SaldoCartaoJdbc cartoes, PasswordEncoder senhas) {
         this.cartoes = cartoes;
         this.senhas = senhas;
     }
