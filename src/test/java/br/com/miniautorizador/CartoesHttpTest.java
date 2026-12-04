@@ -57,6 +57,17 @@ class CartoesHttpTest extends CenarioHttp {
     }
 
     @Test
+    void consultaDistingueZerosAEsquerdaEPreservaAVersao() {
+        verificarCadastro("1234", HttpStatus.CREATED);
+        verificarSaldoHttp("500.00");
+
+        var semZero = http.getForEntity("/cartoes/{numero}", byte[].class, numero.substring(1));
+        assertThat(semZero.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(semZero.getBody()).isNullOrEmpty();
+        assertThat(versaoGravada()).isZero();
+    }
+
+    @Test
     void cartaoInexistenteRetorna404ComCorpoVazio() {
         var resposta = http.getForEntity("/cartoes/{numero}", byte[].class, numero);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);

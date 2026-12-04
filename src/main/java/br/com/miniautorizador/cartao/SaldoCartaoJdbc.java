@@ -15,13 +15,6 @@ public class SaldoCartaoJdbc {
         this.jdbc = jdbc;
     }
 
-    Optional<BigDecimal> buscarSaldo(String numero) {
-        return jdbc.sql("SELECT saldo FROM cartao WHERE numero = :numero")
-                .param("numero", numero)
-                .query(BigDecimal.class)
-                .optional();
-    }
-
     public Optional<CartaoParaDebito> bloquearParaDebito(String numero) {
         return jdbc.sql("SELECT senha_hash, saldo FROM cartao WHERE numero = :numero FOR UPDATE")
                 .param("numero", numero)

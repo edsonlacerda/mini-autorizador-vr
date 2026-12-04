@@ -11,12 +11,10 @@ import org.springframework.stereotype.Service;
 class CartaoService {
 
     private final CartaoRepository cartoes;
-    private final SaldoCartaoJdbc saldos;
     private final PasswordEncoder senhas;
 
-    CartaoService(CartaoRepository cartoes, SaldoCartaoJdbc saldos, PasswordEncoder senhas) {
+    CartaoService(CartaoRepository cartoes, PasswordEncoder senhas) {
         this.cartoes = cartoes;
-        this.saldos = saldos;
         this.senhas = senhas;
     }
 
@@ -30,6 +28,6 @@ class CartaoService {
     }
 
     Optional<BigDecimal> consultarSaldo(String numero) {
-        return saldos.buscarSaldo(numero);
+        return cartoes.buscarSaldo(numero);
     }
 }
