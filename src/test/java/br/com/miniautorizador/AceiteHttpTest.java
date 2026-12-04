@@ -1,6 +1,7 @@
 package br.com.miniautorizador;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -13,6 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -50,9 +52,19 @@ class AceiteHttpTest extends CenarioHttp {
 
     @RepeatedTest(3)
     void apenasUmaDasDuasInstanciasDebitaOUltimoSaldo(@TempDir Path temporario) throws Exception {
+        verificarDoisDebitos(temporario, "10.00", tuple(422, "SALDO_INSUFICIENTE"));
+    }
+
+    @RepeatedTest(3)
+    void duasInstanciasAprovamQuandoHaSaldoParaAmbas(@TempDir Path temporario) throws Exception {
+        verificarDoisDebitos(temporario, "20.00", tuple(201, "OK"));
+    }
+
+    private void verificarDoisDebitos(Path temporario, String saldoInicial, Tuple outraResposta) throws Exception {
         verificarCadastro("1234", CREATED);
-        verificarTransacao(numero, "1234", "490.00", CREATED, "OK");
-        verificarSaldoHttp("10.00");
+        var debitoPreparacao = new BigDecimal("500.00").subtract(new BigDecimal(saldoInicial));
+        verificarTransacao(numero, "1234", debitoPreparacao.toPlainString(), CREATED, "OK");
+        verificarSaldoHttp(saldoInicial);
 
         Path log = temporario.resolve("segunda-instancia.log");
         Process segundaInstancia = iniciarOutraJvm(log);
@@ -62,7 +74,7 @@ class AceiteHttpTest extends CenarioHttp {
             var segundo = cliente("http://127.0.0.1:" + porta);
             var saldoAntes = segundo.getForEntity("/cartoes/{numero}", String.class, numero);
             assertThat(saldoAntes.getStatusCode()).isEqualTo(OK);
-            assertThat(saldoAntes.getBody()).isEqualTo("10.00");
+            assertThat(saldoAntes.getBody()).isEqualTo(saldoInicial);
 
             var largada = new CyclicBarrier(2);
             var dados = pedido(numero, "1234", "10.00");
@@ -71,7 +83,7 @@ class AceiteHttpTest extends CenarioHttp {
                 var segunda = executor.submit(debitoAoSinal(segundo, dados, largada));
                 var respostas = List.of(primeira.get(30, TimeUnit.SECONDS), segunda.get(30, TimeUnit.SECONDS));
                 assertThat(respostas).extracting(r -> r.getStatusCode().value(), ResponseEntity::getBody)
-                        .containsExactlyInAnyOrder(tuple(201, "OK"), tuple(422, "SALDO_INSUFICIENTE"));
+                        .containsExactlyInAnyOrder(tuple(201, "OK"), outraResposta);
             }
             verificarSaldoHttp("0.00");
             assertThat(segundo.getForObject("/cartoes/{numero}", String.class, numero)).isEqualTo("0.00");
