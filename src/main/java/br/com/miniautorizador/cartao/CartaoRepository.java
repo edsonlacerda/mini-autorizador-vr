@@ -15,4 +15,8 @@ public interface CartaoRepository extends Repository<Cartao, String> {
 
     @Query("SELECT saldo FROM cartao WHERE numero = :numero")
     Optional<BigDecimal> buscarSaldo(String numero);
+
+    Optional<Cartao> findById(String numero);
+
+    Cartao save(Cartao cartao);
 }

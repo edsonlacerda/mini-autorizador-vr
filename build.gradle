@@ -23,6 +23,7 @@ dependencies {
     implementation 'org.liquibase:liquibase-core'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.security:spring-security-crypto'
+    implementation 'org.springframework.retry:spring-retry'
 
     // Connector/J 8.0 atende ao MySQL 5.7 do desafio.
     runtimeOnly('com.mysql:mysql-connector-j') {

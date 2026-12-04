@@ -14,6 +14,10 @@ public record Cartao(@Id String numero,
                      BigDecimal saldo,
                      @Version Long versao) {
 
+    public Cartao debitar(BigDecimal valor) {
+        return new Cartao(numero, senhaHash, saldo.subtract(valor), versao);
+    }
+
     @Override
     public String toString() {
         return "Cartao[credenciais omitidas]";
