@@ -1,6 +1,0 @@
-CREATE TABLE IF NOT EXISTS cartao (
-    numero VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    senha_hash VARCHAR(128) CHARACTER SET ascii NOT NULL,
-    saldo DECIMAL(15, 2) NOT NULL DEFAULT 500.00,
-    PRIMARY KEY (numero)
-) ENGINE=InnoDB;

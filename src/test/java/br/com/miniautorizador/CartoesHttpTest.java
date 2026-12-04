@@ -60,6 +60,21 @@ class CartoesHttpTest extends CenarioHttp {
         assertThat(resposta.getBody()).isNullOrEmpty();
     }
 
+    @Test
+    void escritaDaImplementacaoOriginalTambemIncrementaAVersao() {
+        jdbc.update("INSERT INTO cartao (numero, senha_hash) VALUES (?, ?)", numero, "hash-de-teste");
+        assertThat(versaoGravada()).isZero();
+
+        jdbc.update("UPDATE cartao SET saldo = saldo - 10.00 WHERE numero = ?", numero);
+
+        assertThat(versaoGravada()).isOne();
+        assertThat(saldoGravado()).isEqualByComparingTo("490.00");
+    }
+
+    private Long versaoGravada() {
+        return jdbc.queryForObject("SELECT versao FROM cartao WHERE numero = ?", Long.class, numero);
+    }
+
     private String hashGravado() {
         return jdbc.queryForObject("SELECT senha_hash FROM cartao WHERE numero = ?", String.class, numero);
     }
