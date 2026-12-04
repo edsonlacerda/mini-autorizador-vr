@@ -34,6 +34,10 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+def jarAplicacao = tasks.named('bootJar').flatMap { it.archiveFile }
+
 tasks.named('test') {
     useJUnitPlatform()
+    inputs.file(jarAplicacao)
+    systemProperty 'autorizador.jar', jarAplicacao.get().asFile.absolutePath
 }
