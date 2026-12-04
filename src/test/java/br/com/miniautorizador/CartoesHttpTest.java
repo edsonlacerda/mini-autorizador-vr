@@ -63,6 +63,28 @@ class CartoesHttpTest {
                 .isZero();
     }
 
+    @Test
+    void consultaSaldoComoDecimalComDuasCasas() {
+        verificarCadastro("1234", HttpStatus.CREATED);
+        verificarSaldoHttp("500.00");
+
+        jdbc.update("UPDATE cartao SET saldo = 495.15 WHERE numero = ?", numero);
+        verificarSaldoHttp("495.15");
+    }
+
+    @Test
+    void cartaoInexistenteRetorna404ComCorpoVazio() {
+        var resposta = http.getForEntity("/cartoes/{numero}", byte[].class, numero);
+        assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(resposta.getBody()).isNullOrEmpty();
+    }
+
+    private void verificarSaldoHttp(String saldoEsperado) {
+        var resposta = http.getForEntity("/cartoes/{numero}", String.class, numero);
+        assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resposta.getBody()).isEqualTo(saldoEsperado);
+    }
+
     private void verificarCadastro(String senha, HttpStatus status) {
         var dados = Map.of("numeroCartao", numero, "senha", senha);
         var resposta = http.postForEntity("/cartoes", dados, JsonNode.class);
