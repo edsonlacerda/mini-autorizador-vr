@@ -1,37 +1,18 @@
 package br.com.miniautorizador;
 
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.Map;
-import java.util.UUID;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class CartoesHttpTest {
+class CartoesHttpTest extends CenarioHttp {
 
-    private final String numero = "0" + new BigInteger(UUID.randomUUID().toString().replace("-", ""), 16);
-
-    @Autowired TestRestTemplate http;
-    @Autowired JdbcTemplate jdbc;
-    @Autowired ObjectMapper json;
     @Autowired PasswordEncoder senhas;
-
-    @AfterEach
-    void limparCartaoDeTeste() {
-        jdbc.update("DELETE FROM cartao WHERE numero = ?", numero);
-    }
 
     @Test
     void criaCartaoComSaldoInicialESenhaProtegida() {
@@ -77,20 +58,6 @@ class CartoesHttpTest {
         var resposta = http.getForEntity("/cartoes/{numero}", byte[].class, numero);
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(resposta.getBody()).isNullOrEmpty();
-    }
-
-    private void verificarSaldoHttp(String saldoEsperado) {
-        var resposta = http.getForEntity("/cartoes/{numero}", String.class, numero);
-        assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(resposta.getBody()).isEqualTo(saldoEsperado);
-    }
-
-    private void verificarCadastro(String senha, HttpStatus status) {
-        var dados = Map.of("numeroCartao", numero, "senha", senha);
-        var resposta = http.postForEntity("/cartoes", dados, JsonNode.class);
-        JsonNode esperado = json.valueToTree(dados);
-        assertThat(resposta.getStatusCode()).isEqualTo(status);
-        assertThat(resposta.getBody()).isEqualTo(esperado);
     }
 
     private String hashGravado() {
